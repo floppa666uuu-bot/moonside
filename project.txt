@@ -1,0 +1,144 @@
+You are building a full-featured self-hosted messenger application from scratch. Read ALL requirements carefully before writing any code.
+
+---
+
+## PROJECT OVERVIEW
+
+Build a complete messenger with:
+- **Android APK** (single installable file)
+- **Desktop app for Windows** (installable via single PowerShell command)
+- **Self-hosted server** running on the user's machine, exposed to the internet via WireGuard on IP `176.32.37.47`, port `1111`
+
+Choose the best tech stack yourself. Recommended consideration: Node.js/Bun + WebSockets for server, React Native or Flutter for mobile APK, Electron or Tauri for desktop.
+
+---
+
+## SERVER REQUIREMENTS
+
+- Runs locally on user's PC
+- Listens on port `1111`
+- Public address: `176.32.37.47:1111`
+- All clients (mobile + desktop) connect to this address
+- Use PostgreSQL or SQLite for persistence
+- Provide a start script and a `README.md` with setup instructions
+- The PowerShell one-liner to install and run the desktop client should look like:
+  `irm https://raw.githubusercontent.com/YOUR_REPO/main/install.ps1 | iex`
+  (generate the install.ps1 script as well)
+
+---
+
+## SPLASH SCREEN / INTRO
+
+### Desktop (Windows app):
+- On launch, play a **full-screen video splash screen** before entering the app
+- The video file is located in the `./image/` folder — find the video file there and use it automatically
+- Video plays once, fullscreen, no controls, no skip button
+- After the video ends, transition smoothly (fade or dissolve) into the main app UI
+- If the video file fails to load, fall back to a static logo splash screen
+
+### Mobile (Android APK):
+- On launch, show a **simple splash screen with only the app logo**
+- Logo is located in the `./image/` folder — use it automatically
+- Logo centered on a dark background (`#1e1f22`)
+- Short display duration (~1.5 seconds), then fade into the main app UI
+- No video on mobile — keep it lightweight and fast
+
+---
+
+## AUTHENTICATION
+
+- **Google OAuth 2.0** login (registration and sign-in via Google account)
+- After first login, user sets up their profile (nickname, bio, avatar)
+- JWT-based session tokens
+
+---
+
+## USER PROFILE
+
+- Editable **nickname**
+- Editable **bio/description**
+- Editable **avatar** (supports static image OR animated GIF)
+- GIF avatar behavior:
+  - Displays as a **frozen first frame** normally
+  - **Plays the full GIF animation** when the user is actively speaking in a voice chat
+- Avatar upload stored server-side
+
+---
+
+## MESSAGING FEATURES
+
+- **End-to-End Encryption (E2E)** for all private messages (use Signal Protocol or libsodium-based approach)
+- Real-time messaging via WebSockets
+- **User statuses**: Online, Typing..., Last seen [time]
+- Message reactions with **emoji**
+- **Stickers** support (uploadable sticker packs)
+- Read receipts
+
+---
+
+## GROUPS
+
+- Create group chats with **up to 25 members**
+- Group name, description, avatar
+- Admin roles (owner, admin, member)
+- Invite via link or username search
+
+---
+
+## VOICE & VIDEO CALLS
+
+- 1-on-1 voice calls
+- Group voice calls (up to 25 participants)
+- Use WebRTC for peer-to-peer or server-side relay (SFU if needed)
+- During voice chat: user's GIF avatar animates while they speak (detect via Web Audio API / volume threshold)
+
+---
+
+## CHANNELS
+
+- Public or private **channels** (broadcast-style, like Telegram channels)
+- Owner can post, subscribers can read and react
+- Subscriber count display
+- Channel search/discovery
+
+---
+
+## DESIGN — DARK MODE (Discord-style)
+
+- Dark background palette: `#1e1f22`, `#2b2d31`, `#313338`
+- Accent color: deep purple/indigo gradient `#5865f2` → `#7289da`
+- Clean sans-serif typography (Inter or similar)
+- Smooth hover states, subtle shadows, rounded corners
+- **Use the `./image/` folder** provided to you — it contains button icons, UI assets, design elements, logo, and a splash video. Integrate ALL assets from this folder into the UI appropriately (buttons, icons, backgrounds, decorations, splash screens). Do not ignore any file in this folder.
+- Sidebar layout similar to Discord: server/channel list on left, chat in center, user info on right
+- Animated transitions on panel open/close
+- Mobile (APK) UI should feel native and smooth — bottom navigation bar, swipe gestures
+
+---
+
+## DELIVERABLES
+
+1. `/server/` — full backend source + start script + `.env.example`
+2. `/desktop/` — Electron or Tauri app source
+3. `/mobile/` — React Native or Flutter project that builds to a single `.apk`
+4. `/install.ps1` — PowerShell script that installs and launches the desktop app in one command
+5. `/README.md` — full setup guide including:
+   - How to start the server
+   - How to build the APK
+   - How to run the PowerShell installer
+   - How to configure Google OAuth credentials
+   - How to set WireGuard port forwarding to port 1111
+
+---
+
+## IMPORTANT NOTES
+
+- Server IP is fixed: `176.32.37.47`, port `1111` — hardcode as default in client configs with ability to override via `.env`
+- APK must be distributed as a **standalone file** — no Play Store
+- Desktop install must work with **one PowerShell command** — no manual steps
+- ALL files from the `./image/` folder MUST be used — scan the folder and automatically assign each asset to the most appropriate UI element or screen
+- Write production-quality code with proper error handling
+- Add `.env.example` files for all services
+- The entire project must be self-contained and run without cloud dependencies (except Google OAuth)
+
+Start by planning the full architecture, then implement each component step by step.

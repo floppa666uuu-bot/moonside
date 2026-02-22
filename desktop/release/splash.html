@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moonside Messenger</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #splash-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e1f22 0%, #0d0d0f 100%);
+    }
+
+    #video-element {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #fallback-splash {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    #fallback-splash.visible {
+      display: flex;
+    }
+
+    #fallback-logo {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+
+    #fallback-text {
+      color: #5865f2;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      background: #5865f2;
+      border-radius: 50%;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash-container">
+    <video id="video-element" playsinline muted autoplay>
+      <source src="../image/заставка.mp4" type="video/mp4">
+    </video>
+    
+    <div id="fallback-splash">
+      <img id="fallback-logo" src="../image/logo.png" alt="Moonside Logo">
+      <div id="fallback-text">Moonside</div>
+      <div class="loading-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    
+    const video = document.getElementById('video-element');
+    const fallback = document.getElementById('fallback-splash');
+
+    // Video loaded successfully
+    video.addEventListener('loadeddata', () => {
+      console.log('Video loaded successfully');
+    });
+
+    // Video ended - transition to main app
+    video.addEventListener('ended', () => {
+      console.log('Video ended, transitioning to app');
+      ipcRenderer.invoke('video-ended');
+    });
+
+    // Video error - use fallback
+    video.addEventListener('error', (e) => {
+      console.error('Video error:', e);
+      showFallback();
+    });
+
+    // Timeout fallback if video doesn't load
+    setTimeout(() => {
+      if (video.readyState < 2) {
+        showFallback();
+      }
+    }, 3000);
+
+    function showFallback() {
+      video.style.display = 'none';
+      fallback.classList.add('visible');
+      
+      // After 2 seconds, transition to main app
+      setTimeout(() => {
+        ipcRenderer.invoke('video-ended');
+      }, 2000);
+    }
+
+    // Listen for fallback signal from main process
+    ipcRenderer.on('use-fallback', () => {
+      showFallback();
+    });
+  </script>
+</body>
+</html>

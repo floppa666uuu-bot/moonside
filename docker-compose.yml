@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  moonside-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: moonside-server
+    restart: unless-stopped
+    ports:
+      - "1111:1111"
+    volumes:
+      - moonside_data:/app/data
+      - moonside_uploads:/app/uploads
+      - ./server/.env:/app/.env:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=1111
+      - HOST=0.0.0.0
+      - PUBLIC_IP=176.32.37.47
+      - PUBLIC_PORT=1111
+    networks:
+      - moonside_network
+
+volumes:
+  moonside_data:
+  moonside_uploads:
+
+networks:
+  moonside_network:
+    driver: bridge

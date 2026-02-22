@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+bun.lockb
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+out/
+*.exe
+*.dmg
+*.app
+*.deb
+*.rpm
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database
+server/data/*.db
+server/data/*.db-journal
+
+# Uploads
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Mobile
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/.idea/
+mobile/ios/build/
+mobile/ios/Pods/
+
+# Test
+coverage/
+.nyc_output/
+
+# Temporary
+tmp/
+temp/
+*.tmp

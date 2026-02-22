@@ -1,0 +1,53 @@
+{
+  "name": "moonside-desktop",
+  "version": "1.0.0",
+  "description": "Moonside Messenger Desktop App",
+  "main": "main.js",
+  "author": "Moonside Team",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build:portable": "electron-builder --win portable --x64",
+    "build:dir": "electron-builder --dir --win --x64"
+  },
+  "build": {
+    "appId": "com.moonside.messenger",
+    "productName": "Moonside Messenger",
+    "artifactName": "Moonside-${version}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "files": [
+      "**/*",
+      "image/**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/.bin",
+      "!src/**/*",
+      "!*.md"
+    ],
+    "extraResources": [
+      {
+        "from": "image",
+        "to": "image",
+        "filter": ["**/*"]
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    }
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}
